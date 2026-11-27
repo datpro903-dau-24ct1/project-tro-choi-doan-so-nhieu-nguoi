@@ -528,6 +528,7 @@ html_content = f"""<!DOCTYPE html>
 <p>Nhóm đã áp dụng phương pháp thiết kế kiến trúc 3 tầng phân tách độc lập (Tầng Giao diện & Mạng, Tầng Nghiệp vụ, Tầng Lưu trữ) kết hợp các kỹ thuật hiện đại của Java 21: cấu trúc bản ghi bất biến <code>record</code> với compact constructor, kết quả kín <code>sealed interface</code>, bể luồng phục vụ kết nối <code>thread-per-connection</code>, cấu trúc bảng băm đồng thời <code>ConcurrentHashMap</code>, và thuật toán sắp xếp khóa phòng cố định (<em>Lock Ordering Rule</em>). Toàn bộ 21 chức năng theo đặc tả đề tài đã được triển khai hoàn chỉnh theo phương pháp phát triển hướng kiểm thử (TDD), vượt qua <strong>103 / 103 ca kiểm thử tự động JUnit 5 với tỷ lệ thành công 100%</strong>.</p>
 
 <p class="no-indent" style="margin-top: 20px;"><strong>Từ khoá:</strong> Lập trình mạng Socket TCP, Java 21 LTS, Đồng bộ hóa đa luồng, Lock Ordering chống Deadlock, Streams API, Test-Driven Development (TDD).</p>
+<p class="no-indent" style="margin-top: 6px;"><strong>Kho mã nguồn GitHub:</strong> <a href="https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi" style="color: #8B0000;">https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi</a></p>
 
 <!-- MỤC LỤC -->
 <div class="page-break"></div>
@@ -821,7 +822,7 @@ html_content = f"""<!DOCTYPE html>
   <li>Phần cứng: CPU Intel Core i5 / AMD Ryzen, RAM 8GB.</li>
   <li>Hệ điều hành: Microsoft Windows 11 64-bit.</li>
   <li>Nền tảng thực thi: Java OpenJDK 21 LTS (build 21.0.x).</li>
-  <li>Công cụ quản lý mã nguồn: Git, phân nhánh theo các tính năng chuẩn (<code>feat/f01</code> đến <code>feat/f21</code>).</li>
+  <li>Công cụ quản lý mã nguồn: Git / GitHub, phân nhánh theo các tính năng chuẩn (<code>feat/f01</code> đến <code>feat/f21</code>) tại kho lưu trữ chính thức: <a href="https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi" style="color: #8B0000;">https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi</a>.</li>
 </ul>
 
 <h2>4.2 Các thành phần chính và mã nguồn cốt lõi</h2>
@@ -1080,24 +1081,24 @@ html_content = f"""<!DOCTYPE html>
 <div class="preface-title">Phụ lục</div>
 
 <h2>A. Hướng dẫn cài đặt và chạy chương trình</h2>
-<p class="no-indent">Các bước chuẩn mực để khởi chạy hệ thống trên bất kỳ máy tính nào cài đặt JDK 21:</p>
+<p class="no-indent">Các bước chuẩn mực để lấy mã nguồn từ kho GitHub (<a href="https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi" style="color: #8B0000;">https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi</a>) và khởi chạy hệ thống trên bất kỳ máy tính nào cài đặt JDK 21:</p>
 
-<div class="code-caption">Mã nguồn A.1. Các lệnh PowerShell biên dịch và khởi chạy hệ thống</div>
+<div class="code-caption">Mã nguồn A.1. Các lệnh PowerShell lấy mã nguồn, kiểm thử và khởi chạy hệ thống</div>
 <div class="code-block">
-<span class="code-cm"># 1. Di chuyển vào thư mục dự án</span>
+<span class="code-cm"># 1. Sao chép kho mã nguồn từ GitHub và di chuyển vào thư mục dự án</span>
+git clone https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi.git
 <span class="code-kw">cd</span> <span class="code-str">"project-tro-choi-doan-so-nhieu-nguoi"</span>
 
-<span class="code-cm"># 2. Biên dịch toàn bộ mã nguồn nguồn và kiểm thử bằng javac UTF-8</span>
+<span class="code-cm"># 2. Chạy toàn bộ 103 test cases tự động JUnit 5 (5 lượt kiểm thử đa luồng)</span>
+.\kiemthu.bat
+
+<span class="code-cm"># 3. Khởi chạy nhanh toàn bộ dự án (1 Máy chủ cổng 8888 + 2 cửa sổ ClientUI)</span>
+.\chay.bat
+
+<span class="code-cm"># 4. Hoặc biên dịch và khởi chạy từng thành phần thủ công:</span>
 $files = Get-ChildItem -Recurse -Filter *.java -Path src, test | Select-Object -ExpandProperty FullName
 javac -encoding UTF-8 -cp <span class="code-str">"lib/*"</span> -d bin $files
-
-<span class="code-cm"># 3. Chạy toàn bộ 103 test cases tự động JUnit 5</span>
-java -jar lib/junit-platform-console-standalone.jar execute --class-path bin --scan-class-path
-
-<span class="code-cm"># 4. Khởi chạy Máy chủ GameServer (Lắng nghe cổng mặc định)</span>
 java -cp bin doanso.net.GameServer
-
-<span class="code-cm"># 5. Khởi chạy Giao diện Máy khách ClientUI (Có thể mở nhiều cửa sổ để chơi cùng lúc)</span>
 java -cp bin doanso.ui.ClientUI
 </div>
 
@@ -1106,7 +1107,7 @@ java -cp bin doanso.ui.ClientUI
 <ul>
   <li>[x] Sản phẩm chạy được trên máy tính khác độc lập, không phụ thuộc vào đường dẫn tuyệt đối của máy cá nhân.</li>
   <li>[x] Đã chạy thử nghiệm thực tế và toàn bộ 103 bài test tự động JUnit 5 đều đạt 100% xanh.</li>
-  <li>[x] Toàn bộ mã nguồn được lưu trữ trên kho GitHub, lịch sử commit minh chứng tiến độ đều đặn qua các nhánh tính năng.</li>
+  <li>[x] Toàn bộ mã nguồn được lưu trữ công khai trên kho GitHub (<a href="https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi" style="color: #8B0000;">https://github.com/datpro903-dau-24ct1/project-tro-choi-doan-so-nhieu-nguoi</a>), lịch sử commit minh chứng tiến độ đều đặn qua các nhánh tính năng.</li>
   <li>[x] Mọi sơ đồ kiến trúc, bảng biểu và khối mã nguồn đều có tiêu đề, nhãn số và được giải thích rõ trong thân bài.</li>
   <li>[x] Khai báo minh bạch việc sử dụng công cụ AI hỗ trợ theo đúng quy định liêm chính học thuật.</li>
   <li>[x] Đã rà soát và xóa bỏ toàn bộ các hộp gợi ý, các khối văn bản mẫu.</li>
