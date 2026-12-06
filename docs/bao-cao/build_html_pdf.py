@@ -627,10 +627,10 @@ html_content = f"""<!DOCTYPE html>
           </tr>
           <tr>
             <td style="font-weight: bold;">Năm học:</td>
-            <td>2025–2026</td>
+            <td>2026–2027</td>
           </tr>
         </table>
-        <div class="cover-footer">Đà Nẵng · 2025–2026</div>
+        <div class="cover-footer">Đà Nẵng · 2026–2027</div>
       </div>
     </div>
   </div>
