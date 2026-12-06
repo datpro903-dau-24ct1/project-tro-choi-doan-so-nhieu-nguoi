@@ -7,6 +7,7 @@ và tài liệu tham khảo chi tiết theo từng chức năng F01-F21.
 """
 
 import os
+import re
 import subprocess
 import base64
 
@@ -31,60 +32,60 @@ img_clientui = get_img_base64("06-giao-dien-clientui.png")
 
 # Số trang sẽ được cập nhật chính xác sau bước đo trang PDF thực tế
 PAGES = {
-    "loi_cam_doan": "ii",
-    "loi_cam_on": "iii",
-    "tom_tat": "iv",
-    "dm_hinh": "vii",
-    "dm_bang": "viii",
-    "ch1": "9",
-    "s1_1": "9",
-    "s1_2": "9",
-    "s1_3": "10",
-    "s1_4": "10",
-    "ch2": "11",
-    "s2_1": "11",
-    "s2_2": "11",
-    "s2_3": "13",
-    "s2_4": "13",
-    "ch3": "14",
-    "s3_1": "14",
-    "s3_2": "15",
-    "s3_3": "16",
-    "s3_4": "18",
-    "s3_5": "18",
-    "s3_6": "19",
-    "ch4": "20",
-    "s4_1": "20",
-    "s4_2": "20",
-    "s4_3": "23",
-    "s4_4": "24",
-    "ch5": "26",
-    "s5_1": "26",
-    "s5_2": "26",
-    "s5_3": "27",
-    "s5_4": "27",
-    "s5_5": "27",
-    "s5_6": "28",
-    "tltk": "30",
-    "phuluc": "33",
-    "pl_a": "33",
-    "pl_b": "33",
-    "pl_c": "34",
+    "loi_cam_doan": "i",
+    "loi_cam_on": "ii",
+    "tom_tat": "iii",
+    "dm_hinh": "vi",
+    "dm_bang": "vii",
+    "ch1": "1",
+    "s1_1": "1",
+    "s1_2": "1",
+    "s1_3": "2",
+    "s1_4": "2",
+    "ch2": "3",
+    "s2_1": "3",
+    "s2_2": "3",
+    "s2_3": "5",
+    "s2_4": "5",
+    "ch3": "6",
+    "s3_1": "6",
+    "s3_2": "7",
+    "s3_3": "8",
+    "s3_4": "10",
+    "s3_5": "11",
+    "s3_6": "12",
+    "ch4": "13",
+    "s4_1": "13",
+    "s4_2": "13",
+    "s4_3": "16",
+    "s4_4": "17",
+    "ch5": "19",
+    "s5_1": "19",
+    "s5_2": "19",
+    "s5_3": "20",
+    "s5_4": "20",
+    "s5_5": "20",
+    "s5_6": "21",
+    "tltk": "23",
+    "phuluc": "26",
+    "pl_a": "26",
+    "pl_b": "26",
+    "pl_c": "27",
     # Hình ảnh
-    "h3_1": "16",
-    "h3_2": "18",
-    "h3_3": "19",
-    "h4_1": "24",
+    "h3_1": "8",
+    "h3_2": "11",
+    "h3_3": "12",
+    "h4_1": "17",
     # Bảng
-    "b2_1": "13",
-    "b3_1": "14",
-    "b3_2": "16",
-    "b3_3": "18",
-    "b4_1": "24",
-    "b5_1": "26",
-    "b5_2": "27",
-    "b5_3": "28",
-    "bt_1": "31",
+    "b2_1": "5",
+    "b3_1": "6",
+    "b3_2": "8",
+    "b3_3": "10",
+    "b4_1": "17",
+    "b5_1": "19",
+    "b5_2": "20",
+    "b5_3": "21",
+    "bt_1": "24",
 }
 
 html_content = f"""<!DOCTYPE html>
@@ -1547,24 +1548,138 @@ edge_exe = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 if not os.path.exists(edge_exe):
     edge_exe = r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"
 
-file_url = "file:///" + html_path.replace("\\", "/")
 
-cmd = [
-    edge_exe,
-    "--headless=new",
-    "--disable-gpu",
-    "--run-all-compositor-stages-before-draw",
-    "--no-pdf-header-footer",
-    f"--print-to-pdf={pdf_path}",
-    file_url
-]
+def render_html_to_pdf(src_html_path, out_pdf_path):
+    file_url = "file:///" + src_html_path.replace("\\", "/")
+    cmd = [
+        edge_exe,
+        "--headless=new",
+        "--disable-gpu",
+        "--run-all-compositor-stages-before-draw",
+        "--no-pdf-header-footer",
+        f"--print-to-pdf={out_pdf_path}",
+        file_url,
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True)
+    if not os.path.exists(out_pdf_path):
+        raise RuntimeError(f"Lỗi biên dịch PDF {out_pdf_path}: {res.stderr}")
 
-print("Đang biên dịch file PDF qua Edge headless...")
-res = subprocess.run(cmd, capture_output=True, text=True)
+
+def merge_pdf_files(input_paths, output_path):
+    """Ghép các tệp PDF 1.4 thuần (do Chromium/Edge tạo) mà không cần thư viện ngoài."""
+    all_objects = []  # list of (new_id, body_bytes)
+    all_page_ids = []
+    # ID 1 = Catalog, ID 2 = Root Pages
+    next_id = 3
+
+    for p in input_paths:
+        data = open(p, "rb").read()
+        raw_objs = re.findall(rb"(\d+)\s+0\s+obj\b(.*?)\bendobj", data, re.S)
+        id_map = {}
+        parsed = []
+        for num_b, body in raw_objs:
+            old_id = int(num_b)
+            # Bỏ Catalog và Pages cũ của từng file con; giữ mọi Page và tài nguyên
+            if re.search(rb"/Type\s*/Catalog\b", body) or re.search(rb"/Type\s*/Pages\b", body):
+                continue
+            id_map[old_id] = next_id
+            parsed.append((old_id, next_id, body))
+            next_id += 1
+
+        def remap_refs(segment):
+            return re.sub(
+                rb"(\d+)\s+0\s+R\b",
+                lambda m: (f"{id_map[int(m.group(1))]} 0 R").encode()
+                if int(m.group(1)) in id_map
+                else m.group(0),
+                segment,
+            )
+
+        for old_id, new_id, body in parsed:
+            # Chỉ remap tham chiếu ở ngoài stream...endstream để bảo toàn dữ liệu nhị phân
+            sm = re.search(rb"(\bstream\r?\n.*?\r?\nendstream)", body, re.S)
+            if sm:
+                before = remap_refs(body[: sm.start()])
+                after = remap_refs(body[sm.end() :])
+                new_body = before + sm.group(1) + after
+            else:
+                new_body = remap_refs(body)
+
+            if re.search(rb"/Type\s*/Page\b(?!s)", new_body):
+                new_body = re.sub(rb"/Parent\s+\d+\s+0\s+R", b"/Parent 2 0 R", new_body)
+                all_page_ids.append(new_id)
+
+            all_objects.append((new_id, new_body))
+
+    kids_str = " ".join(f"{pid} 0 R" for pid in all_page_ids).encode()
+    catalog_body = b"\n<< /Type /Catalog /Pages 2 0 R >>\n"
+    pages_body = b"\n<< /Type /Pages /Kids [ " + kids_str + b" ] /Count " + str(len(all_page_ids)).encode() + b" >>\n"
+
+    final_objs = [(1, catalog_body), (2, pages_body)] + all_objects
+    out = bytearray(b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+    offsets = [0] * (len(final_objs) + 1)
+
+    for obj_id, body in final_objs:
+        offsets[obj_id] = len(out)
+        out.extend(f"{obj_id} 0 obj".encode())
+        out.extend(body)
+        if not body.endswith(b"\n"):
+            out.extend(b"\n")
+        out.extend(b"endobj\n")
+
+    xref_pos = len(out)
+    out.extend(f"xref\n0 {len(final_objs) + 1}\n".encode())
+    out.extend(b"0000000000 65535 f \n")
+    for obj_id in range(1, len(final_objs) + 1):
+        out.extend(f"{offsets[obj_id]:010d} 00000 n \n".encode())
+
+    out.extend(
+        f"trailer\n<< /Size {len(final_objs) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n".encode()
+    )
+    with open(output_path, "wb") as f:
+        f.write(out)
+
+
+# Tách 3 phần để đánh số trang chuẩn: Bìa (không số) | Phần đầu (i..vii) | Chương 1..Phụ lục (1..26)
+head_end = html_content.index("</head>") + len("</head>")
+head_html = html_content[:head_end]
+
+cover_start = html_content.index("<!-- TRANG BÌA -->")
+front_start = html_content.index('<div class="front-section">')
+main_start = html_content.index('<div class="main-section">')
+body_end = html_content.index("</body>")
+
+cover_part = html_content[cover_start:front_start].replace("page-break-after: always;", "")
+front_part = html_content[front_start:main_start]
+main_part = html_content[main_start:body_end]
+
+cover_css = "<style>@page { margin: 18mm 18mm 18mm 22mm; @bottom-left { content: none; } @bottom-right { content: none; } } .cover-page { page-break-after: auto; }</style>"
+front_css = "<style>@page { margin: 22mm 18mm 22mm 26mm; @bottom-left { content: 'Trần Thanh Bình · Huỳnh Tiến Đạt'; font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; font-style: italic; color: #444444; } @bottom-right { content: counter(page, lower-roman); font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; color: #222222; } } @page :first { margin: 22mm 18mm 22mm 26mm; @bottom-left { content: 'Trần Thanh Bình · Huỳnh Tiến Đạt'; font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; font-style: italic; color: #444444; } @bottom-right { content: counter(page, lower-roman); font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; color: #222222; } }</style>"
+main_css = "<style>@page { margin: 22mm 18mm 22mm 26mm; @bottom-left { content: 'Trần Thanh Bình · Huỳnh Tiến Đạt'; font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; font-style: italic; color: #444444; } @bottom-right { content: counter(page); font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; color: #222222; } } @page :first { margin: 22mm 18mm 22mm 26mm; @bottom-left { content: 'Trần Thanh Bình · Huỳnh Tiến Đạt'; font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; font-style: italic; color: #444444; } @bottom-right { content: counter(page); font-family: 'Times New Roman', Times, serif; font-size: 9.5pt; color: #222222; } }</style>"
+
+tmp_files = []
+part_pdfs = []
+for name, extra_css, body_frag in [
+    ("cover", cover_css, cover_part),
+    ("front", front_css, front_part),
+    ("main", main_css, main_part),
+]:
+    h_p = os.path.join(DOCS_DIR, f"_tmp_{name}.html")
+    p_p = os.path.join(DOCS_DIR, f"_tmp_{name}.pdf")
+    with open(h_p, "w", encoding="utf-8") as f:
+        f.write(head_html.replace("</head>", extra_css + "\n</head>") + "\n<body>\n" + body_frag + "\n</body>\n</html>")
+    render_html_to_pdf(h_p, p_p)
+    tmp_files.extend([h_p, p_p])
+    part_pdfs.append(p_p)
+
+print("Đang ghép 3 phần PDF (Bìa + Phần đầu i..vii + Chương 1 bắt đầu từ trang 1)...")
+merge_pdf_files(part_pdfs, pdf_path)
+
+for tf in tmp_files:
+    if os.path.exists(tf):
+        os.remove(tf)
+
 if os.path.exists(pdf_path):
     size = os.path.getsize(pdf_path)
     print(f"BIÊN DỊCH PDF THÀNH CÔNG! Kích thước file: {size} bytes")
     print(f"Đường dẫn file PDF: {pdf_path}")
-else:
-    print("Có lỗi khi biên dịch PDF:")
-    print(res.stderr)
