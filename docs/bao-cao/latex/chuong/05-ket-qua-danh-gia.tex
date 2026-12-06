@@ -1,13 +1,13 @@
 % ---------------------------------------------------------------------
-%  CHƯƠNG 5 — KẾT QUẢ VÀ ĐÁNH GIÁ
+%  CHƯƠNG 5 — KẾT QUẢ, ĐÁNH GIÁ VÀ KẾT LUẬN
 % ---------------------------------------------------------------------
-\chapter{Kết quả và đánh giá}
+\chapter{Kết quả, đánh giá và kết luận}
 \label{ch:ketqua}
 
 \begin{muctieu}
 Đối chiếu kết quả đạt được so với mục tiêu ban đầu, đưa ra các số liệu định
-lượng về độ tin cậy, bàn luận các bài toán kỹ thuật phức tạp đã giải quyết và
-nêu rõ các điểm hạn chế.
+lượng về độ tin cậy, bàn luận bài toán đồng thời và Deadlock, đồng thời tổng
+kết bài học kinh nghiệm và hướng phát triển hệ thống.
 \end{muctieu}
 
 \section{Kết quả đạt được đối chiếu mục tiêu}
@@ -43,15 +43,17 @@ Khả năng chống Deadlock khi chuyển phòng & Tuyệt đối (0\% lỗi b�
 \bottomrule
 \end{tabular*}
 \end{table}
+\motabanghinh{Bảng~\ref{tab:ketqua} lượng hóa mức độ hoàn thiện và độ tin cậy của hệ thống qua 5 tiêu chí thực nghiệm, xác nhận đạt 21/21 chức năng, 103/103 test xanh và 0\% lỗi Deadlock.}
 
 \section{Bàn luận chuyên sâu về đồng thời và Deadlock}
 
 Trong quá trình cài đặt F21 (nhiều phòng chơi song song), thách thức lớn nhất
 là nguy cơ Deadlock khi chuyển phòng giữa các khách. Nhờ áp dụng nguyên lý
-\textbf{Lock Ordering Rule} (sắp xếp đối tượng khóa theo thứ tự từ điển của mã
-phòng), hệ thống triệt tiêu hoàn toàn khả năng xảy ra chu trình chờ đợi vòng
-tròn (Circular Wait). Thực nghiệm 40 luồng chuyển đổi phòng chéo nhau liên tục
-2.000 lần đã chứng minh ứng dụng không hề bị treo luồng hay suy giảm hiệu năng.
+\textbf{Lock Ordering Rule} theo Công thức~\eqref{eq:lockorder} (sắp xếp đối
+tượng khóa theo thứ tự từ điển của mã phòng), hệ thống triệt tiêu hoàn toàn khả
+năng xảy ra chu trình chờ đợi vòng tròn (Circular Wait). Thực nghiệm 40 luồng
+chuyển đổi phòng chéo nhau liên tục 2.000 lần đã chứng minh ứng dụng không hề
+bị treo luồng hay suy giảm hiệu năng.
 
 \section{Hạn chế của hệ thống}
 
@@ -64,3 +66,26 @@ Bên cạnh những kết quả đạt được, hệ thống vẫn còn một s
         mật mã hóa SSL/TLS để chống nghe lén dữ liệu trên đường truyền mạng
         công cộng.
 \end{itemize}
+
+\section{Kết luận, bài học rút ra và hướng phát triển}
+
+\textbf{Kết luận:} Sau quá trình nỗ lực nghiên cứu và triển khai, nhóm sinh viên
+gồm \textbf{Trần Thanh Bình} và \textbf{Huỳnh Tiến Đạt} đã hoàn thành trọn vẹn
+bài tập lớn môn Lập trình Java nâng cao (AJP20101) với Đề tài số 30: ``Trò chơi
+đoán số nhiều người qua mạng TCP''. Hệ thống vận hành ổn định, đạt 21/21 chức
+năng và 103/103 ca kiểm thử tự động thành công.
+
+\textbf{Bài học rút ra:}
+\begin{enumerate}[leftmargin=1.6em, itemsep=2pt]
+  \item \textbf{Sức mạnh của phương pháp TDD:} Viết test trước giúp định hình
+        rõ ràng giao diện hàm và sớm phát hiện các trường hợp biên.
+  \item \textbf{Giá trị của kiến trúc 3 tầng sạch:} Tách rời tầng nghiệp vụ khỏi
+        socket và Swing giúp kiểm thử logic độc lập, dễ dàng mở rộng.
+  \item \textbf{Kỹ năng kiểm soát luồng và Deadlock:} Lựa chọn đúng công cụ đồng
+        bộ hóa (\code{synchronized}, \code{ConcurrentHashMap}, Lock Ordering) là
+        yếu tố quyết định độ tin cậy của ứng dụng mạng đa người dùng.
+\end{enumerate}
+
+\textbf{Hướng phát triển:} Tích hợp cơ sở dữ liệu quan hệ (PostgreSQL/SQLite qua
+JDBC) để lưu trữ bền vững; mở rộng giao diện Web với WebSocket; bổ sung bảo mật
+đường truyền SSL/TLS bằng \code{SSLSocket}.

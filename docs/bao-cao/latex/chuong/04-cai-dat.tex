@@ -66,16 +66,26 @@ public synchronized KetQua<LuotDoan> doanSo(String ten, int soDoan) {
 \section{Giao diện máy khách ClientUI}
 
 Giao diện người dùng \code{ClientUI} được lập trình bằng thư viện Swing tiêu
-chuẩn. Cửa sổ bao gồm các trường nhập địa chỉ máy chủ, cổng, tên người chơi,
-khu vực nút điều khiển (SCORE, HISTORY, STATS, QUIT), ô nhập số đoán và vùng
-nhật ký (\code{JTextArea} bọc trong \code{JScrollPane}). Đặc biệt, luồng đọc
-mạng từ máy chủ được tách biệt trên một \code{Thread} riêng biệt, giúp toàn bộ
-tương tác người dùng luôn mượt mà và không bao giờ bị đơ giao diện.
+chuẩn~\cite{oracleswing} (Hình~\ref{fig:clientui}). Cửa sổ bao gồm các trường
+nhập địa chỉ máy chủ, cổng, tên người chơi, khu vực nút điều khiển (Đoán, Mở
+ván, Bảng điểm, Lịch sử, Thống kê, Thoát), ô nhập số đoán và vùng nhật ký
+(\code{JTextArea} bọc trong \code{JScrollPane}). Đặc biệt, luồng đọc mạng từ
+máy chủ được tách biệt trên một \code{Thread} riêng biệt, giúp toàn bộ tương
+tác người dùng luôn mượt mà và không bao giờ bị đơ giao diện.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.88\textwidth]{06-giao-dien-clientui.png}
+\caption{Giao diện máy khách ClientUI (Java Swing) với các khu vực kết nối, nhật ký và nút chức năng.}
+\label{fig:clientui}
+\end{figure}
+\motabanghinh{Hình~\ref{fig:clientui} chụp màn hình thực tế ứng dụng \code{ClientUI} trên Windows 11 với đầy đủ thanh kết nối mặc định \code{127.0.0.1:8888}, khung nhật ký trung tâm hiển thị tin broadcast và hàng nút chức năng ở đáy cửa sổ.}
 
 \section{Kiểm thử hệ thống theo TDD với 103 test cases}
 
 Toàn bộ hệ thống được xây dựng và kiểm thử nghiêm ngặt theo phương pháp TDD
-với bộ kiểm thử tự động bao phủ 103 ca kiểm thử:
+với bộ kiểm thử tự động bao phủ 103 ca kiểm thử (chạy lặp 5 lần bằng
+\code{kiemthu.bat} đều đạt 100\%):
 
 \begin{table}[H]
 \centering
@@ -99,3 +109,4 @@ Các lớp kiểm thử khác (17 lớp)      & 67  & Kiểm tra toàn diện St
 \bottomrule
 \end{tabular}}
 \end{table}
+\motabanghinh{Bảng~\ref{tab:kiemthu} tổng hợp kết quả chạy toàn bộ 25 lớp kiểm thử (103 test cases) bằng JUnit 5, xác nhận toàn bộ các tình huống biên và tải đa luồng đều đạt tỷ lệ thành công 100\%.}

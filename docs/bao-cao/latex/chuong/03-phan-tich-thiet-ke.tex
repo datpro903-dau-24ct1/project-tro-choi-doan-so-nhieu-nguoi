@@ -53,6 +53,7 @@ Concerns):
 \caption{Sơ đồ kiến trúc tổng thể 3 tầng của hệ thống.}
 \label{fig:kientruc}
 \end{figure}
+\motabanghinh{Hình~\ref{fig:kientruc} minh họa phân lớp 3 tầng theo chiều từ trên xuống dưới: Tầng Giao diện \& Mạng chỉ gọi một chiều xuống Tầng Nghiệp vụ; Tầng Nghiệp vụ truy xuất dữ liệu qua Tầng Lưu trữ in-memory và dùng chung kiểu kết quả kín \code{KetQua<T>}.}
 
 \section{Thiết kế dữ liệu và các thực thể Domain}
 
@@ -73,6 +74,7 @@ Concerns):
 \bottomrule
 \end{tabular*}
 \end{table}
+\motabanghinh{Bảng~\ref{tab:dulieu} trình bày 6 thực thể cốt lõi của tầng nghiệp vụ cùng kiểu dữ liệu Java 21 tương ứng, giúp thu hẹp tập trạng thái hợp lệ ngay từ lúc biên dịch.}
 
 \section{Thiết kế sơ đồ lớp UML}
 
@@ -82,6 +84,7 @@ Concerns):
 \caption{Sơ đồ lớp UML chi tiết của hệ thống trò chơi đoán số.}
 \label{fig:uml}
 \end{figure}
+\motabanghinh{Hình~\ref{fig:uml} thể hiện cấu trúc tĩnh, thuộc tính, phương thức chính và quan hệ hợp thành giữa \code{GameServer}, \code{ClientHandler}, \code{ClientUI}, \code{PhongChoi}, \code{Game} và \code{KhoDuLieu}.}
 
 \section{Thiết kế luồng xử lý và tương tác tuần tự}
 
@@ -91,3 +94,4 @@ Concerns):
 \caption{Sơ đồ tuần tự tương tác mạng giữa Máy khách và Máy chủ khi đoán số.}
 \label{fig:tuantu}
 \end{figure}
+\motabanghinh{Hình~\ref{fig:tuantu} mô tả đầy đủ 4 bước tương tác thời gian thực từ khi gửi lệnh \code{JOIN}, gửi \code{GUESS} vào vùng đồng bộ \code{Game.doanSo()}, phát tin gợi ý/thắng cuộc cho tới tra cứu \code{SCORE}/\code{HISTORY}/\code{STATS}.}

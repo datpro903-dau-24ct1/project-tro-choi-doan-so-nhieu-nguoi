@@ -34,24 +34,47 @@ hành~\cite{goetz2006java}.\\
 một tài nguyên và chờ tài nguyên do luồng kia nắm giữ.
 \end{dinhnghia}
 
-Để giải quyết bài toán thống kê số lần đoán trung bình mỗi ván và trung bình
-mỗi người chơi theo yêu cầu của F16, hệ thống áp dụng Java Streams
-API~\cite{oraclejava21} với công thức tính toán toán học chuẩn mực:
-\begin{equation}
-\overline{L} = \frac{1}{|V|} \sum_{v \in V} |L_v|
-\label{eq:avg}
-\end{equation}
-trong đó $V$ là tập hợp các ván chơi đã hoàn tất hợp lệ (loại bỏ các ván chưa
-kết thúc hoặc bị hủy), và $|L_v|$ là tổng số lượt đoán ghi nhận được trong ván
-chơi $v$. Thao tác tính toán~\eqref{eq:avg} được thực hiện hoàn toàn thông qua
-chuỗi hàm \code{filter()}, \code{mapToInt()} và \code{average()} của
-\code{IntStream} (Chương 2).
+\section{Các công thức và giải thuật lõi áp dụng trong hệ thống}
 
-\begin{ghinho}
-Trong lập trình mạng đa luồng với Java, cấu trúc \code{record} (Chương 6) bảo
-đảm tính bất biến tuyệt đối (Immutability), giúp việc truyền dữ liệu giữa các
-luồng mạng an toàn 100\% mà không cần sao chép tốn kém.
-\end{ghinho}
+Trong mã nguồn dự án Đề tài 30, các công thức và quy tắc giải thuật cốt lõi sau
+đây được cài đặt trực tiếp tại Tầng Nghiệp vụ (\code{doanso.domain},
+\code{doanso.service}):
+
+\begin{enumerate}[leftmargin=1.6em, itemsep=4pt]
+  \item \textbf{Sinh số bí mật phân bố đều rời rạc (\code{Game.java}, F04):}
+        \begin{equation}
+        S \sim \mathcal{U}\{a, b\}, \quad S = a + \texttt{nextInt}(b - a + 1), \quad P(S = k) = \frac{1}{b - a + 1}
+        \label{eq:random}
+        \end{equation}
+        trong đó $a = \texttt{soNhoNhat}$, $b = \texttt{soLonNhat}$ ($a \le b$),
+        $S$ là số bí mật nguyên trong $[a, b]$.
+  \item \textbf{Hàm so sánh và sinh gợi ý (\code{GoiY.java}, F02):}
+        \begin{equation}
+        f(g, S) = \begin{cases} \texttt{HIGHER} & \text{nếu } g < S \\ \texttt{LOWER} & \text{nếu } g > S \\ \texttt{CORRECT} & \text{nếu } g = S \end{cases}
+        \label{eq:hint}
+        \end{equation}
+        trong đó $g$ là số người chơi đoán hợp lệ ($a \le g \le b$) và $S$ là số bí mật.
+  \item \textbf{Thống kê trung bình lượt đoán mỗi ván và mỗi người chơi (\code{ThongKeService.java}, F16):}
+        \begin{equation}
+        \overline{L}_{\text{ván}} = \frac{1}{|V|} \sum_{v \in V} |L_v|, \qquad
+        \overline{L}_{\text{người}} = \frac{1}{|P|} \sum_{p \in P} |L_p|
+        \label{eq:avg}
+        \end{equation}
+        trong đó $V$ là tập các ván đã có người thắng, $P$ là tập người chơi có ít nhất 1 lượt đoán; khi $|V|=0$ hoặc $|P|=0$ trả về $0.0$ qua \code{OptionalDouble.orElse(0.0)}~\cite{oraclejava21}.
+  \item \textbf{Quy tắc sắp xếp thứ tự khóa chống Deadlock (\code{QuanLyPhongChoi.java}, F21):}
+        \begin{equation}
+        K_1 = \min_{\text{lex}}(m_{\text{cũ}}, m_{\text{mới}}), \quad
+        K_2 = \max_{\text{lex}}(m_{\text{cũ}}, m_{\text{mới}}), \quad K_1 \prec K_2
+        \label{eq:lockorder}
+        \end{equation}
+        trong đó $m_{\text{cũ}}, m_{\text{mới}}$ là mã phòng chuẩn hóa in hoa ($m_{\text{cũ}} \ne m_{\text{mới}}$), thứ tự toàn phần $\prec$ do \code{String.compareTo()} quy định giúp triệt tiêu chu trình chờ vòng tròn~\cite{goetz2006java}.
+  \item \textbf{Điều phối lượt đoán xoay vòng bằng hàng đợi hai đầu (\code{Game.java}, F19):}
+        \begin{equation}
+        u_{\text{hiện tại}} = \texttt{peek}(Q), \qquad Q' = \texttt{offer}(\texttt{poll}(Q), u_{\text{hiện tại}})
+        \label{eq:deque}
+        \end{equation}
+        trong đó $Q$ là \code{ArrayDeque<String>} xoay vòng lượt với độ phức tạp $O(1)$.
+\end{enumerate}
 
 \section{Công cụ và môi trường phát triển}
 
@@ -70,6 +93,7 @@ Git / GitHub           & 2.40+             & Quản lý phiên bản mã nguồn
 \bottomrule
 \end{tabular*}
 \end{table}
+\motabanghinh{Bảng~\ref{tab:congcu} tổng hợp 4 nhóm công cụ nền tảng được sử dụng xuyên suốt dự án. Hệ thống chỉ dùng thuần Java SE 21 LTS và duy nhất thư viện JUnit 5 Standalone để kiểm thử tự động, không phụ thuộc framework ngoài.}
 
 \section{Các phương pháp tiếp cận liên quan}
 

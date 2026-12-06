@@ -11,6 +11,13 @@
 \documentclass[12pt, a4paper, oneside]{book}
 \input{styles/settings}
 
+% Tiêu đề hình, bảng và các đề mục chữ đen in đậm theo yêu cầu trình bày
+\captionsetup{font=small, labelfont={bf,color=black}, textfont={bf,color=black}, labelsep=period}
+\titleformat{\section}{\sffamily\Large\bfseries\color{black}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\large\bfseries\color{black}}{\thesubsection}{0.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{black}}{\thesubsubsection}{0.6em}{}
+\newcommand{\motabanghinh}[1]{\par\vspace{4pt}\noindent{\small\textbf{Mô tả tổng quát:} #1}\par\vspace{6pt}}
+
 % =====================================================================
 %  PHẦN EM ĐIỀN: thông tin đồ án
 % =====================================================================
@@ -57,7 +64,7 @@
 \listoftables
 
 % ---------------------------------------------------------------------
-%  THÂN BÁO CÁO: sáu chương theo quy cách của học phần
+%  THÂN BÁO CÁO: năm chương (số lẻ) theo quy cách học phần
 % ---------------------------------------------------------------------
 \mainmatter
 \dauPageStyle
@@ -67,20 +74,18 @@
 \input{chuong/03-phan-tich-thiet-ke}
 \input{chuong/04-cai-dat}
 \input{chuong/05-ket-qua-danh-gia}
-\input{chuong/06-ket-luan}
 
 % ---------------------------------------------------------------------
 %  TÀI LIỆU THAM KHẢO VÀ PHỤ LỤC
 % ---------------------------------------------------------------------
 \backmatter
 
-% \phantomsection tạo mốc neo riêng cho mục lục, nếu thiếu thì hyperref
-% báo trùng neo giữa dấu trang và dấu trang cha.
 \cleardoublepage
 \phantomsection
 \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
 \bibliographystyle{plain}
 \bibliography{refs}
+\nocite{*}
 
 \input{chuong/07-phu-luc}
 
